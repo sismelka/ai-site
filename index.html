@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI HELPER</title>
+  <style>
+    :root {
+      --bg: #1e1e1e;
+      --card: #2d2d2d;
+      --text: #e0e0e0;
+      --accent: #4ade80;
+      --accent-dark: #22c55e;
+      --warning: #f87171;
+      --ad-bg: #252525;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: grid;
+      grid-template-columns: 7vw 1fr 7vw;     /* ← narrowed side columns */
+      min-height: 100vh;
+      gap: 12px;
+      padding: 0;
+      margin: 0;
+    }
+
+    aside.sidebar {
+      background: var(--ad-bg);
+      padding: 16px 10px;
+      font-size: 0.88rem;
+      color: #aaa;
+      line-height: 1.4;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    aside.sidebar h3 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #999;
+    }
+
+    aside.sidebar p {
+      font-size: 0.82rem;
+      opacity: 0.8;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding: 24px 16px 40px;
+      max-width: 1280px;                    /* ← increased from 1100px */
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      color: white;
+      text-align: center;
+      margin: 16px 0 24px;
+    }
+
+    #question-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    #question {
+      width: 100%;
+      padding: 20px 24px;
+      border: none;
+      border-radius: 16px;
+      background: #2a2a2a;
+      color: white;
+      font-size: 1.2rem;
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    button {
+      padding: 18px 48px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 16px;
+      background: var(--accent);
+      color: black;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      align-self: center;
+      min-width: 220px;
+    }
+
+    button:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    #result {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      font-size: 1.12rem;
+      min-height: 180px;
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .meta {
+      margin-top: 18px;
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .warning {
+      color: var(--warning);
+      font-weight: 500;
+    }
+
+    #pdf-area {
+      max-width: 900px;
+      margin: 40px auto 0;
+      padding-top: 32px;
+      border-top: 1px solid #444;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #pdf-area h3 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+    }
+
+    /* Mobile — collapse to single column */
+    @media (max-width: 1100px) {
+      body {
+        grid-template-columns: 1fr;
+        padding: 0;
+        gap: 0;
+      }
+      aside.sidebar {
+        display: none;
+      }
+      main {
+        padding: 16px;
+        max-width: 100%;
+      }
+      #question-area, #result, #pdf-area {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 500px) {
+      h1 { font-size: 1.9rem; margin: 16px 0; }
+      button { width: 100%; min-width: unset; padding: 16px; }
+      #question { font-size: 1.1rem; padding: 16px 18px; }
+      #result { padding: 20px; font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <h3>Sponsored</h3>
+    <p>Fast math solver<br>Study hacks</p>
+  </aside>
+
+  <main>
+    <h1>AI Helper</h1>
+
+    <div id="question-area">
+      <input type="text" id="question" placeholder="Ask anything... (e.g. solve x² + 5x + 6 = 0 or explain)" autocomplete="off"/>
+      <button onclick="sendQuestion()">Ask AI</button>
+    </div>
+
+    <div id="result"></div>
+
+    <div id="pdf-area">
+      <h3>Upload PDF (notes, questions, textbook page…)</h3>
+      <input type="file" id="pdfFile" accept=".pdf"/>
+      <button onclick="uploadPDF()">Explain / Solve this PDF</button>
+    </div>
+  </main>
+
+  <aside class="sidebar">
+    <h3>Sponsored</h3>
+    <p>Anki-style flashcards<br>Timed quizzes<br>Formula sheets</p>
+  </aside>
+
+  <script>
+    // Your existing JavaScript remains unchanged
+    const resultDiv = document.getElementById("result");
+
+    async function sendQuestion() {
+      const q = document.getElementById("question").value.trim();
+      if (!q) return alert("Please type something");
+      resultDiv.innerHTML = "Thinking...";
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: q })
+        });
+        if (!res.ok) throw new Error(await res.text() || `HTTP ${res.status}`);
+        const data = await res.json();
+        let html = data.answer ? data.answer.replace(/\n/g, "<br>") : "No answer received";
+        if (data.confidence !== undefined) {
+          html += `<div class="meta">Confidence: ${(data.confidence * 100).toFixed(0)}%</div>`;
+        }
+        if (data.flagged) {
+          html += `<div class="meta warning">⚠️ This answer might contain errors or be incomplete</div>`;
+        }
+        resultDiv.innerHTML = html;
+      } catch (err) {
+        resultDiv.innerHTML = `<span style="color:#f87171">Error: ${err.message}</span>`;
+        console.error(err);
+      }
+    }
+
+    async function uploadPDF() {
+      const fileInput = document.getElementById("pdfFile");
+      if (!fileInput.files?.[0]) return alert("Please select a PDF file first");
+      resultDiv.innerHTML = "Processing PDF… (may take 10–60 seconds)";
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      try {
+        const res = await fetch("/upload", {
+          method: "POST",
+          body: formData
+        });
+        if (!res.ok) throw new Error(await res.text() || `HTTP ${res.status}`);
+        const data = await res.json();
+        resultDiv.innerHTML = (data.answer || "No explanation received").replace(/\n/g, "<br>");
+      } catch (err) {
+        resultDiv.innerHTML = `<span style="color:#f87171">Error: ${err.message}</span>`;
+        console.error(err);
+      }
+    }
+
+    document.getElementById("question").addEventListener("keypress", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendQuestion();
+      }
+    });
+  </script>
+</body>
+</html>
